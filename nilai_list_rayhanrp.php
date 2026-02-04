@@ -12,45 +12,156 @@
 <center>
     <body>
         <?php
-        $no = "1";
-        $semester = "";
+        $noRayhanRP = "1";
+        $semesterRayhanRP = "";
         if (isset($_GET['semester'])) {
-            $semesterValue = $_GET['semester'];
-            if ($semesterValue == "1" || $semesterValue == "2") {
-                $semester = "= '$semesterValue'";
+            $semesterDipilihRayhanRP = $_GET['semester'];
+            if ($semesterDipilihRayhanRP == "1" || $semesterDipilihRayhanRP == "2") {
+                $semesterRayhanRP = "= '$semesterDipilihRayhanRP'";
             }
         } else {
-            $semester = "IS NOT NULL";
+            $semesterRayhanRP = "IS NOT NULL";
         }
+        
         if (isset($_GET['tahun_ajaran'])) {
-            $tahunAjaran = $_GET['tahun_ajaran'];
-            $semester .= " AND tahun_ajaran = '$tahunAjaran'";
+            $tahunAjaranDipilihRayhanRP = $_GET['tahun_ajaran'];
+            $tahunAjaranRayhanRP = "= '$tahunAjaranDipilihRayhanRP'";
+        } else {
+            $tahunAjaranRayhanRP = "IS NOT NULL";
         }
-        $dataSiswaRayhanRP = mysqli_query($databaseRayhanRP, "SELECT nilai_rayhanrp.*, siswa_rayhanrp.nama, mapel_rayhanrp.nama_mapel FROM nilai_rayhanrp INNER JOIN siswa_rayhanrp ON nilai_rayhanrp.nis = siswa_rayhanrp.nis INNER JOIN mapel_rayhanrp ON nilai_rayhanrp.id_mapel = mapel_rayhanrp.id_mapel WHERE nilai_rayhanrp.semester $semester ORDER BY id_nilai ASC");
+        
+        if (isset($_GET['id_kelas'])) {
+            $idKelasDipilihRayhanRP = $_GET['id_kelas'];
+            $idKelasRayhanRP = "= '$idKelasDipilihRayhanRP'";
+        } else {
+            $idKelasRayhanRP = "IS NOT NULL";
+        }
+
+        $dataSiswaRayhanRP = mysqli_query($databaseRayhanRP, "SELECT nilai_rayhanrp.*, siswa_rayhanrp.nama, kelas_rayhanrp.nama_kelas, mapel_rayhanrp.nama_mapel FROM nilai_rayhanrp INNER JOIN siswa_rayhanrp ON nilai_rayhanrp.nis = siswa_rayhanrp.nis INNER JOIN kelas_rayhanrp ON siswa_rayhanrp.id_kelas = kelas_rayhanrp.id_kelas INNER JOIN mapel_rayhanrp ON nilai_rayhanrp.id_mapel = mapel_rayhanrp.id_mapel WHERE nilai_rayhanrp.semester $semesterRayhanRP AND nilai_rayhanrp.tahun_ajaran $tahunAjaranRayhanRP AND siswa_rayhanrp.id_kelas $idKelasRayhanRP ORDER BY id_nilai ASC");
         ?>
-        <table style="margin-bottom: 50px;">
-            <tr>
-                <th colspan="13" style="background-color: #a5cfd5; font-size: 24px; color: #00303f; text-align: center;">Tabel Nilai
-                    <select onchange="location = this.value;">
-                        <option value="nilai_list_rayhanrp.php?semester=IS NOT NULL">Semua Nilai</option>
-                        <option value="nilai_list_rayhanrp.php?semester=1">Semester 1</option>
-                        <option value="nilai_list_rayhanrp.php?semester=2">Semester 2</option>
-                    </select>
-                    <select onchange="location = this.value;">
-                        <option>Filter Tahun Ajaran</option>
+        <div class="filter-container-rayhanrp">
+            <h3 class="filter-title-rayhanrp">Filter Data Nilai</h3>
+            <div class="filter-controls-rayhanrp">
+                <div class="filter-group-rayhanrp">
+                    <label class="filter-label-rayhanrp">Semester:</label>
+                    <select class="filter-select-rayhanrp" onchange="location = this.value;">
                         <?php
-                        $tahunAjaranRayhanRP = mysqli_query($databaseRayhanRP, "SELECT DISTINCT tahun_ajaran FROM nilai_rayhanrp ORDER BY tahun_ajaran ASC");
-                        while ($dataTahunAjaranRayhanRP = mysqli_fetch_array($tahunAjaranRayhanRP)) {
-                            echo "<option value='nilai_list_rayhanrp.php?semester=$semester&tahun_ajaran=" . $dataTahunAjaranRayhanRP['tahun_ajaran'] . "'>" . $dataTahunAjaranRayhanRP['tahun_ajaran'] . "</option>";
+                        $pilihanSemuaSemesterRayhanRP = "nilai_list_rayhanrp.php";
+                        $filterSemesterRayhanRP = array();
+                        if (isset($tahunAjaranDipilihRayhanRP)) {
+                            $filterSemesterRayhanRP[] = "tahun_ajaran=" . $tahunAjaranDipilihRayhanRP;
+                        }
+                        if (isset($idKelasDipilihRayhanRP)) {
+                            $filterSemesterRayhanRP[] = "id_kelas=" . $idKelasDipilihRayhanRP;
+                        }
+                        if (!empty($filterSemesterRayhanRP)) {
+                            $pilihanSemuaSemesterRayhanRP .= "?" . implode("&", $filterSemesterRayhanRP);
+                        }
+                        ?>
+                        <option value="<?php echo $pilihanSemuaSemesterRayhanRP; ?>">Semua Semester</option>
+                        <?php
+                        for ($jumlahSemesterRayhanRP = 1; $jumlahSemesterRayhanRP <= 2; $jumlahSemesterRayhanRP++) {
+                            $pilihanSemesterRayhanRP = "nilai_list_rayhanrp.php?semester=" . $jumlahSemesterRayhanRP;
+                            if (isset($tahunAjaranDipilihRayhanRP)) {
+                                $pilihanSemesterRayhanRP .= "&tahun_ajaran=" . $tahunAjaranDipilihRayhanRP;
+                            }
+                            if (isset($idKelasDipilihRayhanRP)) {
+                                $pilihanSemesterRayhanRP .= "&id_kelas=" . $idKelasDipilihRayhanRP;
+                            }
+                            if (isset($semesterDipilihRayhanRP) && $jumlahSemesterRayhanRP == $semesterDipilihRayhanRP) {
+                                echo "<option value='" . $pilihanSemesterRayhanRP . "' selected>Semester " . $jumlahSemesterRayhanRP . "</option>";
+                                continue;
+                            }
+                            echo "<option value='" . $pilihanSemesterRayhanRP . "'>Semester " . $jumlahSemesterRayhanRP . "</option>";
                         }
                         ?>
                     </select>
-                </th>
-            </tr>
+                </div>
+
+                <div class="filter-group-rayhanrp">
+                    <label class="filter-label-rayhanrp">Tahun Ajaran:</label>
+                    <select class="filter-select-rayhanrp" onchange="location = this.value;">
+                        <?php
+                        $pilihanSemuaTahunRayhanRP = "nilai_list_rayhanrp.php";
+                        $filterTahunRayhanRP = array();
+                        if (isset($semesterDipilihRayhanRP)) {
+                            $filterTahunRayhanRP[] = "semester=" . $semesterDipilihRayhanRP;
+                        }
+                        if (isset($idKelasDipilihRayhanRP)) {
+                            $filterTahunRayhanRP[] = "id_kelas=" . $idKelasDipilihRayhanRP;
+                        }
+                        if (!empty($filterTahunRayhanRP)) {
+                            $pilihanSemuaTahunRayhanRP .= "?" . implode("&", $filterTahunRayhanRP);
+                        }
+                        ?>
+                        <option value="<?php echo $pilihanSemuaTahunRayhanRP; ?>">Semua Tahun Ajaran</option>
+                        <?php
+                        $tahunAjaranRayhanRP = mysqli_query($databaseRayhanRP, "SELECT DISTINCT tahun_ajaran FROM nilai_rayhanrp ORDER BY tahun_ajaran ASC");
+                        while ($dataTahunAjaranRayhanRP = mysqli_fetch_array($tahunAjaranRayhanRP)) {
+                            $pilihanTahunRayhanRP = "nilai_list_rayhanrp.php?tahun_ajaran=" . $dataTahunAjaranRayhanRP['tahun_ajaran'];
+                            if (isset($semesterDipilihRayhanRP)) {
+                                $pilihanTahunRayhanRP .= "&semester=" . $semesterDipilihRayhanRP;
+                            }
+                            if (isset($idKelasDipilihRayhanRP)) {
+                                $pilihanTahunRayhanRP .= "&id_kelas=" . $idKelasDipilihRayhanRP;
+                            }
+                            if (isset($tahunAjaranDipilihRayhanRP) && $dataTahunAjaranRayhanRP['tahun_ajaran'] == $tahunAjaranDipilihRayhanRP) {
+                                echo "<option value='" . $pilihanTahunRayhanRP . "' selected>" . $dataTahunAjaranRayhanRP['tahun_ajaran'] . "</option>";
+                                continue;
+                            }
+                            echo "<option value='" . $pilihanTahunRayhanRP . "'>" . $dataTahunAjaranRayhanRP['tahun_ajaran'] . "</option>";
+                        }
+                        ?>
+                    </select>
+                </div>
+
+                <div class="filter-group-rayhanrp">
+                    <label class="filter-label-rayhanrp">Kelas:</label>
+                    <select class="filter-select-rayhanrp" onchange="location = this.value;">
+                        <?php
+                        $pilihanSemuaKelasRayhanRP = "nilai_list_rayhanrp.php";
+                        $filterKelasRayhanRP = array();
+                        if (isset($semesterDipilihRayhanRP)) {
+                            $filterKelasRayhanRP[] = "semester=" . $semesterDipilihRayhanRP;
+                        }
+                        if (isset($tahunAjaranDipilihRayhanRP)) {
+                            $filterKelasRayhanRP[] = "tahun_ajaran=" . $tahunAjaranDipilihRayhanRP;
+                        }
+                        if (!empty($filterKelasRayhanRP)) {
+                            $pilihanSemuaKelasRayhanRP .= "?" . implode("&", $filterKelasRayhanRP);
+                        }
+                        ?>
+                        <option value="<?php echo $pilihanSemuaKelasRayhanRP; ?>">Semua Kelas</option>
+                        <?php
+                        $kelasRayhanRP = mysqli_query($databaseRayhanRP, "SELECT * FROM kelas_rayhanrp ORDER BY nama_kelas ASC");
+                        while ($dataKelasRayhanRP = mysqli_fetch_array($kelasRayhanRP)) {
+                            $pilihanKelasRayhanRP = "nilai_list_rayhanrp.php?id_kelas=" . $dataKelasRayhanRP['id_kelas'];
+                            if (isset($semesterDipilihRayhanRP)) {
+                                $pilihanKelasRayhanRP .= "&semester=" . $semesterDipilihRayhanRP;
+                            }
+                            if (isset($tahunAjaranDipilihRayhanRP)) {
+                                $pilihanKelasRayhanRP .= "&tahun_ajaran=" . $tahunAjaranDipilihRayhanRP;
+                            }
+                            if (isset($idKelasDipilihRayhanRP) && $dataKelasRayhanRP['id_kelas'] == $idKelasDipilihRayhanRP) {
+                                echo "<option value='" . $pilihanKelasRayhanRP . "' selected>" . $dataKelasRayhanRP['nama_kelas'] . "</option>";
+                                continue;
+                            }
+                            echo "<option value='" . $pilihanKelasRayhanRP . "'>" . $dataKelasRayhanRP['nama_kelas'] . "</option>";
+                        }
+                        ?>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <a href="laporan_rayhanrp/cetakAll.php?semester=<?php echo isset($semesterDipilihRayhanRP) ? $semesterDipilihRayhanRP : 'IS NOT NULL'; ?>&tahun_ajaran=<?php echo isset($tahunAjaranDipilihRayhanRP) ? $tahunAjaranDipilihRayhanRP : 'IS NOT NULL'; ?>&id_kelas=<?php echo isset($idKelasDipilihRayhanRP) ? $idKelasDipilihRayhanRP : 'IS NOT NULL'; ?>" class="button" style="margin-top: 20px; margin-bottom: 20px; text-decoration: none; color: white; padding: 10px 28.4%; background-color: #4CAF50; border-radius: 6px; transition: background-color 0.3s ease;">Cetak Semua Nilai (PDF)</a>
+        <table style="margin-bottom: 50px;">
+            <tr>
+                <th colspan="14" style="background-color: #a5cfd5; font-size: 24px; color: #00303f; text-align: center;">Tabel Nilai
             <tr>
                 <th>ID-Nilai</th>
                 <th>NIS</th>
                 <th>Nama</th>
+                <th>Kelas</th>
                 <th>Mapel</th>
                 <th>Nilai Harian</th>
                 <th>Nilai UTS</th>
@@ -68,6 +179,7 @@
                     echo "<td>" . $dataRayhanRP['id_nilai']. "</td>";
                     echo "<td>" . $dataRayhanRP["nis"] . "</td>";
                     echo "<td>" . $dataRayhanRP["nama"] . "</td>";
+                    echo "<td>" . $dataRayhanRP["nama_kelas"] . "</td>";
                     echo "<td>" . $dataRayhanRP["nama_mapel"] . "</td>";
                     echo "<td>" . $dataRayhanRP["nilai_harian"] . "</td>";
                     echo "<td>" . $dataRayhanRP["nilai_uts"] . "</td>";
@@ -85,12 +197,12 @@
             }
             ?>
             <tr>
-                <td colspan="13" style="background-color: #a5cfd5; font-size: 18px; color: #00303f; text-align: center;">
+                <td colspan="14" style="background-color: #a5cfd5; font-size: 18px; color: #00303f; text-align: center;">
                     <button class="button" onclick="window.location='nilai_form_rayhanrp.php'">+ Tambah Data Nilai</button>
                 </td>
             </tr>
             <tr>
-                <td colspan="13" style="background-color: #a5cfd5; font-size: 18px; color: #00303f; text-align: center;">
+                <td colspan="14" style="background-color: #a5cfd5; font-size: 18px; color: #00303f; text-align: center;">
                     <button class="button" onclick="window.location='siswa_list_rayhanrp.php'">Tabel Siswa (Cetak Raport)</button>
                 </td>
             <tr>
